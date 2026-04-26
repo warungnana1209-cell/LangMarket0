@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - LangStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background: #f0f4f8; }
+        .navbar { background: #001d3d; }
+        .admin-box { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .list-item { background: white; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #eee; }
+        .img-mini { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark mb-4 shadow">
+    <div class="container">
+        <span class="navbar-brand fw-bold"><i class="bi bi-gear-fill"></i> ADMIN PANEL</span>
+        <button class="btn btn-outline-light btn-sm" onclick="location.href='index.html'">Keluar</button>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="admin-box mb-4">
+        <h6 class="fw-bold text-primary mb-3">Tambah Produk Baru</h6>
+        <div class="row g-2">
+            <div class="col-12"><input type="file" id="inputImg" class="form-control"></div>
+            <div class="col-6"><input type="text" id="inputNama" class="form-control" placeholder="Nama Produk"></div>
+            <div class="col-6"><input type="number" id="inputHarga" class="form-control" placeholder="Harga"></div>
+            <div class="col-12"><button class="btn btn-primary w-100 mt-2" onclick="tambah()">Publish Produk</button></div>
+        </div>
+    </div>
+
+    <h6 class="fw-bold mb-3">Daftar Produk Toko</h6>
+    <div id="listContainer"></div>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('langstore_db')) || [];
+    render();
+
+    function tambah() {
+        const file = document.getElementById('inputImg').files[0];
+        const nama = document.getElementById('inputNama').value;
+        const harga = document.getElementById('inputHarga').value;
+        if(!file || !nama || !harga) return alert("Lengkapi data!");
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            db.push({ id: Date.now(), nama, harga, img: reader.result });
+            localStorage.setItem('langstore_db', JSON.stringify(db));
+            location.reload();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function hapus(id) {
+        if(confirm("Hapus produk?")) {
+            db = db.filter(x => x.id !== id);
+            localStorage.setItem('langstore_db', JSON.stringify(db));
+            render();
+        }
+    }
+
+    function render() {
+        document.getElementById('listContainer').innerHTML = db.map(i => `
+            <div class="list-item">
+                <div class="d-flex align-items-center">
+                    <img src="${i.img}" class="img-mini me-3">
+                    <div><b>${i.nama}</b><br><small>Rp ${Number(i.harga).toLocaleString()}</small></div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="hapus(${i.id})"><i class="bi bi-trash"></i></button>
+            </div>
+        `).join('');
+    }
+</script>
+</body>
+</html>
